@@ -8,6 +8,10 @@ Every change is added under **[@dev]** as soon as it's made; when a version is r
 
 ## [@dev]
 
+## [1.0.0-rc2] - 2026-12-09
+
+The second release candidate: fixes from a review of rc1 (`docs/tasks/v1-rc1-review.md`), with no API or protocol changes. Install it with `composer require pyhp/pyhp:1.0.0-rc2`.
+
 ### Security
 - `vendor/bin/pyhp info` no longer runs Python files lying in the project: its interpreter check imported `json` with the project folder first on `sys.path`, so a `json.py` there would run. Without uv, `pyhp setup` ran `python -m venv` and `python -m pip` the same way, so a `venv/` or `pip.py` in the project ran instead; they now run with Python's `-P` flag.
 - The worker no longer crashes when a connection sends an authentication token that isn't valid Unicode (an escaped unpaired surrogate) before PHP connects; the connection is refused and the worker keeps waiting for PHP.
@@ -149,7 +153,8 @@ First public release.
 - CI on Linux, Windows and macOS with PHP 8.2 / 8.4 and Python 3.10 / 3.13: Pest (80% coverage gate), PHPStan max, Pint, pytest, mypy --strict, ruff.
 - SymPy and spaCy suites on Linux; pandas and NumPy on all three systems.
 
-[@dev]: https://github.com/pyhp-php/pyhp/compare/v1.0.0-rc1...develop
+[@dev]: https://github.com/pyhp-php/pyhp/compare/v1.0.0-rc2...develop
+[1.0.0-rc2]: https://github.com/pyhp-php/pyhp/compare/v1.0.0-rc1...v1.0.0-rc2
 [1.0.0-rc1]: https://github.com/pyhp-php/pyhp/compare/v0.4.0...v1.0.0-rc1
 [0.4.0]: https://github.com/pyhp-php/pyhp/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/pyhp-php/pyhp/compare/v0.2.0...v0.3.0
