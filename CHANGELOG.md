@@ -8,12 +8,29 @@ Every change is added under **[@dev]** as soon as it's made; when a version is r
 
 ## [@dev]
 
+## [1.0.0-rc2] - 2026-12-09
+
+The second release candidate: fixes from a review of rc1 (`docs/tasks/v1-rc1-review.md`), with no API or protocol changes. Install it with `composer require pyhp/pyhp:1.0.0-rc2`.
+
+### Security
+- `vendor/bin/pyhp info` no longer runs Python files lying in the project: its interpreter check imported `json` with the project folder first on `sys.path`, so a `json.py` there would run. Without uv, `pyhp setup` ran `python -m venv` and `python -m pip` the same way, so a `venv/` or `pip.py` in the project ran instead; they now run with Python's `-P` flag.
+- The worker no longer crashes when a connection sends an authentication token that isn't valid Unicode (an escaped unpaired surrogate) before PHP connects; the connection is refused and the worker keeps waiting for PHP.
+- `pyhp info` and `pyhp setup` hide credentials in URLs they print (`https://***@example.com/...`), so private index or package URLs don't end up in terminals, CI logs or support reports. Commands still get the real URLs.
+
+### Fixed
+- Links between pages on the documentation website work: they still used the numbered file names (`01-introduction`), which the site serves without the number (`/introduction`), so the home page's reading list and the links inside chapters led to 404 pages. A check after the build now fails on such links.
+- Printed output can no longer end a session: when a call prints more than `max_message_bytes`, the call succeeds and the output keeps its end, behind a line saying how many characters were cut. Before, the error sent instead was itself too large and PHP closed the session. Long error messages and tracebacks are cut to fit too, and live output is sent in pieces that fit.
+- Printing text that isn't valid Unicode (an unpaired surrogate, which Python strings allow) no longer stops the worker; it arrives as `?`.
+- A long-running session no longer keeps the source of every `exec()` and `eval()` forever: only the 1,000 most recent snippets keep theirs for tracebacks.
+- The documentation website loads its styles and scripts: it was built for `/pyhp/`, but GitHub Pages serves it at `/PyHP/` (the repository's name, case-sensitive). CI now builds it for the path Pages reports.
+- A test of `pyhp info`'s worker timing no longer fails on Windows runners, where `usleep()` can return a timer tick early (it measured 47 ms for a 60 ms sleep). Tests only; PyHP itself is unchanged.
+
 ## [1.0.0-rc1] - 2026-11-13
 
 The first release candidate for 1.0: the API is reviewed and frozen, and the [compatibility promise](docs/17-compatibility.md) applies from here on. Install it with `composer require pyhp/pyhp:1.0.0-rc1`; moving from 0.4 is described in [Upgrading](docs/18-upgrading.md).
 
 ### Added
-- The documentation website, https://pyhp-php.github.io/pyhp/: the pages in `docs/` with search, built with VitePress and published from `main` by a new workflow. See [Development](docs/16-development.md#the-documentation-website).
+- The documentation website, https://pyhp-php.github.io/PyHP/: the pages in `docs/` with search, built with VitePress and published from `main` by a new workflow. See [Development](docs/16-development.md#the-documentation-website).
 - [Upgrading](docs/18-upgrading.md): what to change in your code when moving from 0.4 to 1.0.
 - Fast NumPy transfer: `Py::toPhp()` now copies NumPy arrays (it refused them before) as raw bytes instead of JSON, 3–10× faster than `->tolist()` (1,000,000 floats: ~72 ms instead of ~740 ms). `Py::ndarray($data, $dtype)` sends a PHP array to Python as a NumPy array the same way, about 7× faster than sending JSON and calling `np.array()`. Numeric and bool arrays travel as bytes; string and object arrays are copied value by value. See [NumPy arrays](docs/08-pandas-and-numpy.md#numpy-arrays) and `benchmarks/numpy-transfer.php`.
 - Tests for the gaps the first PHP mutation run found (82% of 2,714 mutants caught): golden output tests that pin everything `pyhp info` (text and `--json`) and `pyhp setup`/`pyhp lock` print; worker start-up failures (a worker that crashes, hangs or answers the handshake wrongly, played by a fake worker); an oversized callback reply; command-line option forms; odd `installed.json` entries; a lock file with Windows line endings. See `docs/tasks/v1-mutation-report.md`.
@@ -136,7 +153,8 @@ First public release.
 - CI on Linux, Windows and macOS with PHP 8.2 / 8.4 and Python 3.10 / 3.13: Pest (80% coverage gate), PHPStan max, Pint, pytest, mypy --strict, ruff.
 - SymPy and spaCy suites on Linux; pandas and NumPy on all three systems.
 
-[@dev]: https://github.com/pyhp-php/pyhp/compare/v1.0.0-rc1...develop
+[@dev]: https://github.com/pyhp-php/pyhp/compare/v1.0.0-rc2...develop
+[1.0.0-rc2]: https://github.com/pyhp-php/pyhp/compare/v1.0.0-rc1...v1.0.0-rc2
 [1.0.0-rc1]: https://github.com/pyhp-php/pyhp/compare/v0.4.0...v1.0.0-rc1
 [0.4.0]: https://github.com/pyhp-php/pyhp/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/pyhp-php/pyhp/compare/v0.2.0...v0.3.0
